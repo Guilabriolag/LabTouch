@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Pizzaria Vitorelli — Cardápio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#080808">
+
+  <!-- ══ PWA / iOS META-TAGS ══════════════════════════════════ -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Vitorelli">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="application-name" content="Vitorelli">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="msapplication-TileColor" content="#080808">
+
+  <!-- Manifest PWA -->
+  <link rel="manifest" href="manifest.json">
+
+  <!-- Apple Touch Icon (inline SVG via data URI) -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%23080808'/%3E%3Ccircle cx='90' cy='90' r='76' fill='%231a0000' stroke='%23ff3c3c' stroke-width='3'/%3E%3Ccircle cx='90' cy='90' r='58' fill='none' stroke='%23c5a059' stroke-width='2' stroke-dasharray='7 4'/%3E%3Ctext x='90' y='86' text-anchor='middle' fill='%23ff3c3c' font-family='Arial' font-weight='900' font-size='32' letter-spacing='3'%3EVIT%3C/text%3E%3Ctext x='90' y='108' text-anchor='middle' fill='%23c5a059' font-family='Arial' font-weight='700' font-size='14' letter-spacing='4'%3EPIZZA%3C/text%3E%3C/svg%3E">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- FUNDO DECORATIVO -->
+  <div class="bg"></div>
+
+  <!-- ═══════════════════════════════════
+       CABEÇALHO
+  ═══════════════════════════════════ -->
+  <header>
+    <div class="logo-wrap" id="logoWrap">
+      <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="46" fill="#1a0000" stroke="#ff3c3c" stroke-width="2"/>
+        <circle cx="50" cy="50" r="36" fill="none" stroke="#c5a059" stroke-width="1" stroke-dasharray="4 3"/>
+        <text x="50" y="44" text-anchor="middle" fill="#ff3c3c"
+              font-family="Arial" font-weight="900" font-size="22" letter-spacing="2">VIT</text>
+        <text x="50" y="63" text-anchor="middle" fill="#c5a059"
+              font-family="Arial" font-weight="700" font-size="10" letter-spacing="3">PIZZARIA</text>
+      </svg>
+    </div>
+    <h1 id="headerNome">VITORELLI</h1>
+    <p class="tagline" id="headerSub">Pizzaria Artesanal</p>
+    <div id="statusBadge" class="badge fechado">
+      <span class="dot"></span>
+      <span id="statusTexto">...</span>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════
+       NAVEGAÇÃO PRINCIPAL
+  ═══════════════════════════════════ -->
+  <nav class="main-nav">
+    <button id="nb-pizza"   class="bnav active" onclick="selecionar('pizza')">&#127829; PIZZAS</button>
+    <button id="nb-broto"   class="bnav"        onclick="selecionar('broto')">&#128293; BROTOS</button>
+    <button id="nb-calzone" class="bnav"        onclick="selecionar('calzone')">&#129369; CALZONES</button>
+    <button id="nb-bebidas" class="bnav"        onclick="selecionar('bebidas')">&#129380; BEBIDAS</button>
+    <button id="nb-bairros" class="bnav full"   onclick="selecionar('bairros')">&#128661; BAIRROS &amp; DELIVERY</button>
+  </nav>
+
+  <!-- ═══════════════════════════════════
+       SUBNAV — INTEIRA / MEIA-MEIA
+  ═══════════════════════════════════ -->
+  <div class="subnav" id="subnav">
+    <button id="si" class="active" onclick="alternarModo('inteira')">INTEIRA</button>
+    <button id="sm"               onclick="alternarModo('meia')">&#189; MEIA-MEIA</button>
+  </div>
+
+  <!-- BANNER INSTRUÇÃO MEIA-MEIA -->
+  <div class="banner-meia" id="bannerMeia">
+    <strong>&#127829; Como funciona a Meia-Meia?</strong>
+    Selecione 2 sabores — cobra-se o preço do mais caro.<br>
+    <em>Ex: Mussarela (R$39) + Peperonni 2 (R$55) = você paga R$55</em>
+  </div>
+  <div class="prog-meia" id="progMeia">
+    &#9203; 1º sabor: <strong id="meiaNome1">—</strong> &mdash; Escolha o 2º agora!
+  </div>
+
+  <!-- ═══════════════════════════════════
+       ÁREA DE CONTEÚDO
+  ═══════════════════════════════════ -->
+  <main id="conteudo" class="cards-area"></main>
+
+  <!-- ═══════════════════════════════════
+       BOTÃO FLUTUANTE CARRINHO
+  ═══════════════════════════════════ -->
+  <div id="cartBtn" onclick="toggleCarrinho()">
+    <span class="cart-ico">&#128722;</span>
+    <span id="cartCount">0</span>
+  </div>
+
+  <!-- ═══════════════════════════════════
+       PAINEL DO CARRINHO
+  ═══════════════════════════════════ -->
+  <section id="carrinho">
+
+    <div class="cart-header">
+      <h2>MEU PEDIDO</h2>
+      <button class="btn-fechar" onclick="toggleCarrinho()">FECHAR &#10005;</button>
+    </div>
+
+    <div class="cart-sub">
+      <small>Revise seus itens:</small>
+      <button class="btn-limpar" onclick="limparPedido()">LIMPAR TUDO</button>
+    </div>
+
+    <textarea id="pedido" placeholder="Carrinho vazio..."></textarea>
+
+    <div class="total-row">
+      <span class="total-label">TOTAL ESTIMADO</span>
+      <span class="total-valor" id="totalValor">R$ 0,00</span>
+    </div>
+
+    <div class="entrega-grid">
+      <button id="btn-ret" class="btn-entrega" onclick="mostrarEntrega('ret')">&#128205; RETIRADA</button>
+      <button id="btn-del" class="btn-entrega" onclick="mostrarEntrega('del')">&#128661; DELIVERY</button>
+    </div>
+
+    <div id="formEntrega" style="display:none">
+      <div id="camposDelivery" style="display:none">
+        <input type="text"   id="endereco" class="campo" placeholder="Endereço e Número">
+        <select id="bairroSelect" class="campo" onchange="atualizarTaxa()">
+          <option value="">Selecione o Bairro (taxa de entrega)</option>
+        </select>
+        <div id="taxaInfo" class="taxa-info" style="display:none">
+          &#128661; Taxa de entrega: <strong id="taxaValor">—</strong>
+        </div>
+      </div>
+
+      <select id="pagamento" class="campo" onchange="toggleTroco()">
+        <option value="">&#128179; Forma de Pagamento</option>
+        <option value="Cartão">Cartão (Maquininha)</option>
+        <option value="Pix">Pix</option>
+        <option value="Dinheiro">Dinheiro</option>
+      </select>
+
+      <div id="trocoArea" style="display:none">
+        <input type="number" id="troco" class="campo" placeholder="Troco para quanto? (R$)">
+      </div>
+
+      <button id="btnEnviar" onclick="enviarPedido()">
+        &#9989; FINALIZAR NO WHATSAPP
+      </button>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════
+       ALERTA CUSTOMIZADO
+  ═══════════════════════════════════ -->
+  <div id="alertOverlay" class="alert-overlay">
+    <div class="alert-box">
+      <h3 id="alertTitulo">AVISO</h3>
+      <p  id="alertMensagem"></p>
+      <button class="btn-ok" onclick="fecharAlerta()">OK!</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════
+       🛡️ MODAL ALIANÇA LABRIOLAG
+       Easter Egg — 3x clique no logo
+  ═══════════════════════════════════ -->
+  <div id="aliancaOverlay" class="alianca-overlay">
+    <div class="alianca-box">
+
+      <!-- Header Corinthians -->
+      <div class="alianca-header">
+        <div class="alianca-escudo">
+          <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Escudo estilizado Corinthians -->
+            <path d="M40 4 L72 18 L72 46 C72 60 57 72 40 76 C23 72 8 60 8 46 L8 18 Z"
+                  fill="#000" stroke="#fff" stroke-width="2"/>
+            <path d="M40 12 L64 23 L64 45 C64 56 53 66 40 70 C27 66 16 56 16 45 L16 23 Z"
+                  fill="#1a1a1a"/>
+            <text x="40" y="36" text-anchor="middle" fill="#fff"
+                  font-family="Arial" font-weight="900" font-size="9" letter-spacing="1">SPORT</text>
+            <text x="40" y="47" text-anchor="middle" fill="#ff3c3c"
+                  font-family="Arial" font-weight="900" font-size="7" letter-spacing="1">CORINTHIANS</text>
+            <text x="40" y="57" text-anchor="middle" fill="#fff"
+                  font-family="Arial" font-weight="700" font-size="7" letter-spacing="1">PAULISTA</text>
+            <text x="40" y="67" text-anchor="middle" fill="#c5a059"
+                  font-family="Arial" font-weight="900" font-size="6" letter-spacing="1">1910</text>
+          </svg>
+        </div>
+        <div class="alianca-titulo-wrap">
+          <div class="alianca-tag">🛡️ ALIANÇA LABRIOLAG</div>
+          <div class="alianca-nome">V. DIAS</div>
+          <div class="alianca-cargo">PROPLAYER 01 · NÓ ESSENCIAL</div>
+        </div>
+      </div>
+
+      <!-- Dedicatória -->
+      <div class="alianca-dedicatoria">
+        <div class="alianca-aspas">"</div>
+        <p>Para V. Dias, meu ProPlayer 01. Prometo lealdade.<br>
+        Com a sua força, podemos fazer todos os <strong>'Dias'</strong> brilhar.<br>
+        Mostrando ao mundo para o que viemos fazer<br>nesse espaço e tempo.</p>
+        <div class="alianca-aspas alianca-aspas-fim">"</div>
+        <div class="alianca-assinatura">— Labriolag Holding</div>
+      </div>
+
+      <!-- Cards de identidade -->
+      <div class="alianca-cards">
+        <div class="alianca-id-card">
+          <span class="alianca-id-icon">💪</span>
+          <span class="alianca-id-label">BRAÇO FORTE</span>
+        </div>
+        <div class="alianca-id-card">
+          <span class="alianca-id-icon">🏋️</span>
+          <span class="alianca-id-label">MAROMBEIRO</span>
+        </div>
+        <div class="alianca-id-card">
+          <span class="alianca-id-icon">😴</span>
+          <span class="alianca-id-label">CARA DE SONO</span>
+        </div>
+        <div class="alianca-id-card">
+          <span class="alianca-id-icon">⚫</span>
+          <span class="alianca-id-label">FIEL</span>
+        </div>
+      </div>
+
+      <!-- QR Code placeholder (gerado via JS) -->
+      <div class="alianca-qr-wrap">
+        <div class="alianca-qr-label">📲 PORTA DE ENTRADA · HOLDING</div>
+        <canvas id="qrCanvas" width="160" height="160"></canvas>
+        <div class="alianca-qr-sub">Aponte a câmera para acessar o cardápio</div>
+      </div>
+
+      <!-- Motor info -->
+      <div class="alianca-motor">
+        🛡️ Motor v12W · Modo Soberano · Offline-First
+      </div>
+
+      <button class="alianca-fechar" onclick="fecharAlianca()">✕ FECHAR</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════
+       BANNER OFFLINE (injetado por JS)
+  ═══════════════════════════════════ -->
+  <div id="offlineBanner" class="offline-banner" style="display:none">
+    🛡️ Modo Soberano Ativo: Operando via Motor v12W (Offline)
+  </div>
+
+  <!-- SCRIPTS -->
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+
+</body>
+</html>
